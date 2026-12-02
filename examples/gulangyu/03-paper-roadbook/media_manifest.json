@@ -1,0 +1,34 @@
+{
+  "stops": {
+    "bagua": [
+      {
+        "type": "photo",
+        "src": "media/bagua/bagua_01.webp"
+      }
+    ],
+    "coast": [
+      {
+        "type": "photo",
+        "src": "media/coast/coast_01.webp"
+      }
+    ],
+    "huang": [
+      {
+        "type": "photo",
+        "src": "media/huang/huang_01.webp"
+      }
+    ],
+    "sanqiutian": [
+      {
+        "type": "photo",
+        "src": "media/sanqiutian/sanqiutian_01.webp"
+      }
+    ],
+    "sunlight": [
+      {
+        "type": "photo",
+        "src": "media/sunlight/sunlight_01.webp"
+      }
+    ]
+  }
+}

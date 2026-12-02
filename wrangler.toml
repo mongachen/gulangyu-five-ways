@@ -1,0 +1,5 @@
+# Cloudflare Pages publishes site/ only.
+# skills/ is the developer pack and must not be the Pages root.
+name = "gulangyu-five-ways"
+compatibility_date = "2026-12-02"
+pages_build_output_dir = "site"
