@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-Hans" data-way="city">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>鼓浪屿 · 五种看法</title>
+<meta name="description" content="一座岛，五种看的方式。鼓浪屿公开演示：微缩、纸艺、路书、字符、窗格。">
+<meta name="theme-color" content="#f6f3e9">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/css/shell.css">
+<script>
+(function () {
+  var w = new URLSearchParams(location.search).get("way");
+  var ok = { city: 1, paper: 1, roadbook: 1, ascii: 1, lattice: 1 };
+  document.documentElement.setAttribute("data-way", ok[w] ? w : "city");
+})();
+</script>
+</head>
+<body>
+<a class="skip" href="#stage">跳到舞台</a>
+<a class="skip" href="#way-switcher">跳到看法</a>
+<p id="way-live" class="vh" aria-live="polite"></p>
+<div class="app">
+  <main id="stage" class="stage">
+    <div class="stage-tools" aria-label="窗格">
+      <code id="hash-readout" class="hash"></code>
+      <button type="button" id="next-piece">下一格</button>
+      <button type="button" id="open-stills">留下的几格</button>
+    </div>
+    <div id="stage-status" class="stage-status" hidden></div>
+    <div id="curtain" class="curtain" hidden aria-hidden="true"><div class="veil"></div></div>
+  </main>
+  <aside class="rail">
+    <div class="brand">
+      <p class="eyebrow">五种看法</p>
+      <h1>鼓浪屿</h1>
+      <p class="tagline">一座岛，五种看的方式</p>
+    </div>
+    <div id="way-switcher" role="tablist" aria-label="五种看法" aria-orientation="vertical">
+      <button type="button" role="tab" id="tab-city" data-way="city" aria-selected="true" aria-controls="stage" tabindex="0">
+        <span class="mark" aria-hidden="true"></span><span class="zh">微缩</span><span class="en">City</span>
+      </button>
+      <button type="button" role="tab" id="tab-paper" data-way="paper" aria-selected="false" aria-controls="stage" tabindex="-1">
+        <span class="mark" aria-hidden="true"></span><span class="zh">纸艺</span><span class="en">Paper</span>
+      </button>
+      <button type="button" role="tab" id="tab-roadbook" data-way="roadbook" aria-selected="false" aria-controls="stage" tabindex="-1">
+        <span class="mark" aria-hidden="true"></span><span class="zh">路书</span><span class="en">Roadbook</span>
+      </button>
+      <button type="button" role="tab" id="tab-ascii" data-way="ascii" aria-selected="false" aria-controls="stage" tabindex="-1">
+        <span class="mark" aria-hidden="true"></span><span class="zh">字符</span><span class="en">ASCII</span>
+      </button>
+      <button type="button" role="tab" id="tab-lattice" data-way="lattice" aria-selected="false" aria-controls="stage" tabindex="-1">
+        <span class="mark" aria-hidden="true"></span><span class="zh">窗格</span><span class="en">Lattice</span>
+      </button>
+    </div>
+    <p class="mobile-hint">方向键需键盘；手机请拖动环视。</p>
+    <div class="rail-foot">
+      <button type="button" class="text-btn quiet" id="open-credits">署名与来源</button>
+      <button type="button" class="text-btn for-city" id="open-promo">25 秒短片</button>
+    </div>
+  </aside>
+</div>
+
+<dialog id="credits" aria-labelledby="credits-title">
+  <div class="dialog-head">
+    <h2 id="credits-title">署名与来源</h2>
+    <button type="button" id="close-credits">关闭</button>
+  </div>
+  <div id="credits-body" class="dialog-body"><p>正在打开署名。</p></div>
+</dialog>
+
+<dialog id="promo" aria-labelledby="promo-title">
+  <div class="promo-head">
+    <h2 id="promo-title">25 秒短片</h2>
+    <button type="button" id="close-promo">关闭</button>
+  </div>
+  <div id="poster-wrap" class="poster-wrap">
+    <img id="promo-poster" alt="微缩城市短片海报：八卦楼等距纸景">
+    <button type="button" class="play-btn" id="promo-play">播放</button>
+  </div>
+  <video id="promo-video" controls playsinline hidden></video>
+  <p class="promo-note">短片只属于微缩这一看法。配乐由本次 <code>score.mjs</code> 程序合成，无口播、无外部曲目或采样；风琴是音色，不是八卦楼现场录音。字体为画面里的 Noto CJK（SIL OFL）。场景仍是八卦楼 × 鼓新路 200×200 米裁片。地图 © OpenStreetMap contributors，ODbL。Pocket City 包内许可证为 MIT，官网写 Free for non-commercial use，两处表述有冲突，本站不宣称无限商用。</p>
+</dialog>
+
+<dialog id="stills" aria-labelledby="stills-title">
+  <div class="stills-head">
+    <h2 id="stills-title">这一次留下的几格</h2>
+    <button type="button" id="close-stills">关闭</button>
+  </div>
+  <div class="stills-grid">
+    <figure>
+      <img data-src="/effects/genart/stills/genart-contact-sheet.png" alt="八个种子的窗格接触表。表上的字只作标注，不参与作品像素。">
+      <figcaption>接触表</figcaption>
+    </figure>
+    <figure>
+      <img data-src="/effects/genart/stills/genart-dome-2000.png" alt="这一次留下的穹顶窗格静图">
+      <figcaption>穹顶</figcaption>
+    </figure>
+    <figure>
+      <img data-src="/effects/genart/stills/genart-colonnade-2000.png" alt="这一次留下的柱廊窗格静图">
+      <figcaption>柱廊</figcaption>
+    </figure>
+    <figure>
+      <img data-src="/effects/genart/stills/genart-casement-2000.png" alt="这一次留下的拱窗窗格静图">
+      <figcaption>拱窗</figcaption>
+    </figure>
+  </div>
+  <p class="stills-note">这些是同一次本地检查留下的静图，和舞台里当场画的那一格并列。不是作品市场，也没有上链。换设备不保证像素相同。</p>
+</dialog>
+
+<noscript>
+  <p>需要启用脚本才能切换五种看法。也可以直接打开 <a href="/effects/pocket-city/pocket-city-gulangyu.html">微缩</a>、<a href="/effects/papercraft/index.html">纸艺</a>、<a href="/effects/paper-roadbook/index.html">路书</a>、<a href="/effects/asciianything/index.html">字符</a>、<a href="/effects/genart/index.html">窗格</a>，以及 <a href="/credits/">署名</a>。</p>
+</noscript>
+<script src="/js/shell.js"></script>
+</body>
+</html>

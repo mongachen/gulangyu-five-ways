@@ -1,0 +1,74 @@
+{
+  "title": "鼓浪屿虚拟参观",
+  "subtitle": "五个公开地点 · 方位真实 · 距离已压缩",
+  "author": { "name": "虚拟路书", "line": "根据公开地标和公开照片做的示范，不是一次旅行记录" },
+  "lang": "zh",
+  "days": [
+    {
+      "id": "D1",
+      "label": "虚拟一线",
+      "title": "三丘田码头到观海路岸线",
+      "route": "D1",
+      "stops": ["sanqiutian", "bagua", "sunlight", "huang", "coast"]
+    }
+  ],
+  "stops": {
+    "sanqiutian": {
+      "name": "三丘田码头",
+      "kind": "sight",
+      "media": [{ "type": "photo", "src": "media/sanqiutian/sanqiutian_01.webp" }],
+      "info": {
+        "这是什么": "OpenStreetMap 上的三丘田码头，坐标 24.452845, 118.064705。高程扫描约 1 米。",
+        "照片": "Siyuwj，CC BY-SA 4.0。Wikimedia Commons File:Sight of Kulangsu near Sanqiutian Ferry Terminal, 2019-09-26.jpg。作者自注从码头附近望向岛岸，左上八卦楼、右上日光岩。不是自拍。",
+        "方位": "八卦楼在它西南，直线不足 1 公里（扫描按公里取整）。"
+      }
+    },
+    "bagua": {
+      "name": "八卦楼",
+      "kind": "sight",
+      "media": [{ "type": "photo", "src": "media/bagua/bagua_01.webp" }],
+      "info": {
+        "这是什么": "鼓新路 43 号八卦楼，现为鼓浪屿风琴博物馆，是同一栋建筑，不是两栋楼。坐标用中文维基百科页的 24.4501, 118.06327，反向地理编码落到风琴博物馆。",
+        "照片": "Siyuwj，CC BY-SA 4.0。File:Bagua Mansion, Kulangsu, 2019-09-26 01.jpg。这张是弧形柱廊入口，红穹顶不在画幅里。",
+        "海拔": "高程扫描约 28 米。"
+      }
+    },
+    "sunlight": {
+      "name": "日光岩",
+      "kind": "sight",
+      "media": [{ "type": "photo", "src": "media/sunlight/sunlight_01.webp" }],
+      "info": {
+        "这是什么": "日光岩。坐标用 OpenStreetMap 的日光岩观景点 24.444632, 118.062257。",
+        "照片": "Yumeto，CC BY-SA 4.0。File:20231022 Riguang Yan.jpg。从园中草地仰拍岩顶亭台。画面里的路人是原照片里的，不是这条虚拟路线的旅客。",
+        "海拔": "五站里最高，高程扫描约 51 米。宽范围扫描没有检出山脉，所以没有另画一条山系。"
+      }
+    },
+    "huang": {
+      "name": "黄荣远堂",
+      "kind": "sight",
+      "media": [{ "type": "photo", "src": "media/huang/huang_01.webp" }],
+      "info": {
+        "这是什么": "福建路 32 号黄荣远堂。中国唱片博物馆设在这栋建筑里，馆牌和楼是同一处。坐标 24.446097, 118.068389。",
+        "照片": "H2v5o68z，CC0。File:鼓浪屿黄荣远堂.jpg。画面有半圆柱廊、两株高蒲葵和馆牌。",
+        "许可": "这张原图是 CC0。同页其他照片是 CC BY-SA，页面衍生内容按 BY-SA 署名。"
+      }
+    },
+    "coast": {
+      "name": "观海路岸线",
+      "kind": "sight",
+      "media": [{ "type": "photo", "src": "media/coast/coast_01.webp" }],
+      "info": {
+        "这是什么": "用观海路旁的公开岸线代表滨海一侧。反向地理编码这点是郑成功诗屏，24.4435, 118.0708。不把它写成某一家沙滩店。",
+        "照片": "Yumeto，CC BY-SA 4.0。File:20231022 Seaside of Gulangyu.jpg。画面是草坪、红瓦石亭、棕榈和海。文件名没有写诗屏，不要把亭子当成那块诗屏。",
+        "海拔": "高程扫描约 14 米。"
+      }
+    }
+  },
+  "facts": [
+    { "label": "性质", "value": "虚拟参观，不是出行记录" },
+    { "label": "站点", "value": "5 个公开地点" },
+    { "label": "最高点", "value": "日光岩，扫描约 51 米" },
+    { "label": "没写的", "value": "无门票、无花费、无住宿、无私人日程" }
+  ],
+  "disclaimer": "方位真实，距离已压缩，比例不按真实。这是一条虚拟参观线，不代表任何人来过鼓浪屿。照片都是他人在知识共享协议下发布的作品。"
+}

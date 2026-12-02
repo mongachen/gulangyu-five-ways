@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>鼓浪屿字符画对照</title>
+<style>
+  :root { color-scheme: light; }
+  body {
+    margin: 0 auto;
+    max-width: 980px;
+    padding: 28px 20px 80px;
+    background: #f6f3ee;
+    color: #222;
+    font: 16px/1.6 "PingFang SC", "Noto Sans SC", "Source Han Sans SC", sans-serif;
+  }
+  h1 {
+    margin: 0 0 8px;
+    font-family: "Iowan Old Style", Palatino, Georgia, serif;
+    font-size: 28px;
+    font-weight: 560;
+    letter-spacing: -0.03em;
+  }
+  h2 { font-size: 18px; margin: 36px 0 8px; font-weight: 600; }
+  .note { color: #666; margin: 0 0 18px; }
+  figure { margin: 0 0 18px; }
+  img { display: block; width: 100%; height: auto; background: #e7e2da; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  figcaption { font-size: 13px; color: #666; margin-top: 8px; }
+  a { color: inherit; }
+  button[data-zoom] {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: zoom-in;
+  }
+  dialog button {
+    font: inherit;
+    background: transparent;
+    border: 1px solid #ccc;
+    min-height: 44px;
+    padding: 0 12px;
+    cursor: pointer;
+  }
+  dialog { max-width: min(960px, 100%); border: 1px solid #ccc; background: #f6f3ee; padding: 12px; }
+  dialog img { max-height: 80dvh; width: auto; margin: 0 auto; }
+  @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<h1>字符对照</h1>
+<p class="note">asciianything 1.3.7 是命令行工具，这一页不能现场生成。画面是这次跑出来的日光岩（原图 03，Yumeto）和海滨（原图 08，Yumeto）。近看是小写英文字母，远看是岩和亭。句子来自工具自带的夜路句库，不是鼓浪屿解说。</p>
+
+<h2>日光岩</h2>
+<figure>
+  <img src="display/compare-03.webp" alt="日光岩原图与字符画对照" width="2000" height="791">
+  <figcaption>对照 · 左为 Yumeto 原图，右为字符画。展示图最长边 2000 像素。<a href="/downloads/ascii/compare-03.png" download>下载对照 PNG</a></figcaption>
+</figure>
+<div class="grid">
+  <figure>
+    <button type="button" data-zoom="display/03-detail-rock.webp" data-alt="日光岩岩石细节，字母是小写英文">
+      <img src="display/03-detail-rock.webp" alt="日光岩岩石细节，字母是小写英文">
+    </button>
+    <figcaption>1:1 细节 · 岩石。<a href="/downloads/ascii/03-detail-rock.png" download>下载 PNG</a></figcaption>
+  </figure>
+  <figure>
+    <button type="button" data-zoom="display/03-detail-path.webp" data-alt="日光岩路径细节，字母是小写英文">
+      <img src="display/03-detail-path.webp" alt="日光岩路径细节，字母是小写英文">
+    </button>
+    <figcaption>1:1 细节 · 路径。<a href="/downloads/ascii/03-detail-path.png" download>下载 PNG</a></figcaption>
+  </figure>
+</div>
+
+<h2>海滨</h2>
+<figure>
+  <img src="display/compare-08.webp" alt="海滨原图与字符画对照" width="2000" height="791">
+  <figcaption>对照 · 草坪、红瓦石亭和坡地。这张亭子不是郑成功诗屏。<a href="/downloads/ascii/compare-08.png" download>下载对照 PNG</a></figcaption>
+</figure>
+<div class="grid">
+  <figure>
+    <button type="button" data-zoom="display/08-detail-pavilion.webp" data-alt="海滨红瓦石亭细节，字母是小写英文">
+      <img src="display/08-detail-pavilion.webp" alt="海滨红瓦石亭细节，字母是小写英文">
+    </button>
+    <figcaption>1:1 细节 · 亭子。<a href="/downloads/ascii/08-detail-pavilion.png" download>下载 PNG</a></figcaption>
+  </figure>
+  <figure>
+    <button type="button" data-zoom="display/08-detail-palms.webp" data-alt="海滨棕榈细节，字母是小写英文">
+      <img src="display/08-detail-palms.webp" alt="海滨棕榈细节，字母是小写英文">
+    </button>
+    <figcaption>1:1 细节 · 棕榈。<a href="/downloads/ascii/08-detail-palms.png" download>下载 PNG</a></figcaption>
+  </figure>
+</div>
+
+<h2>来源</h2>
+<p>03 日光岩：Yumeto，CC BY-SA 4.0，<a href="https://commons.wikimedia.org/wiki/File:20231022_Riguang_Yan.jpg">File:20231022 Riguang Yan.jpg</a>。08 海滨：Yumeto，CC BY-SA 4.0，<a href="https://commons.wikimedia.org/wiki/File:20231022_Seaside_of_Gulangyu.jpg">File:20231022 Seaside of Gulangyu.jpg</a>。这些不是自拍。字符画按 CC BY-SA 4.0 署名并以相同方式共享。</p>
+<p>工具：asciianything 1.3.7，MIT，Copyright 2026 sloemo01。默认字号 20，单元格 12×22，网格 342×140。字体 JetBrains Mono，SIL OFL。两张 4096×3072 的全幅字符画 PNG 没有随这次发布附上；上面的下载是对照图和 1:1 裁切。</p>
+<p><a href="/?way=ascii">回到五种看法</a></p>
+
+<dialog id="zoom">
+  <form method="dialog"><button>关闭</button></form>
+  <img id="zoom-img" alt="">
+</dialog>
+<script>
+const dialog = document.getElementById("zoom");
+const zoomImg = document.getElementById("zoom-img");
+for (const button of document.querySelectorAll("[data-zoom]")) {
+  button.addEventListener("click", () => {
+    zoomImg.src = button.dataset.zoom;
+    zoomImg.alt = button.dataset.alt || "";
+    dialog.showModal();
+  });
+}
+</script>
+</body>
+</html>

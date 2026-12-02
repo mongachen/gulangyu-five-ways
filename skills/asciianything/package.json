@@ -1,0 +1,52 @@
+{
+  "name": "asciianything",
+  "version": "1.3.7",
+  "description": "Turn a 3D scene, a video or a photo into a mosaic of coloured lowercase prose \u2014 frame-accurate, with ffmpeg.",
+  "keywords": [
+    "ascii",
+    "ascii-art",
+    "video",
+    "prose",
+    "text-art",
+    "typography",
+    "ffmpeg",
+    "terminal",
+    "three.js",
+    "photo",
+    "image",
+    "render"
+  ],
+  "license": "MIT",
+  "author": "sloemo01",
+  "type": "commonjs",
+  "main": "src/render.js",
+  "bin": {
+    "asciianything": "src/cli.js"
+  },
+  "files": [
+    "src",
+    "assets/JetBrainsMono-Variable.ttf",
+    "assets/prose.json",
+    "assets/OFL.txt",
+    "CREDITS.md",
+    "assets/prose-aurora.txt",
+    "assets/prose-city.txt"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node src/cli.js"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "^1.1.1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sloemo01/asciianything.git"
+  },
+  "homepage": "https://github.com/sloemo01/asciianything#readme",
+  "bugs": {
+    "url": "https://github.com/sloemo01/asciianything/issues"
+  }
+}

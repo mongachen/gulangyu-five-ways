@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>鼓浪屿窗格</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #221c18; }
+  body { display: flex; flex-direction: column; min-height: 100%; }
+  canvas { flex: 1; min-height: 0; width: 100%; object-fit: contain; background: #f3eadc; display: block; }
+  .credit { flex: none; margin: 0; padding: 6px 12px 8px; color: #f6efe4; font: 12px/1.45 Georgia, "Songti SC", serif; }
+  .credit a { color: inherit; }
+  #panel { display: none; position: fixed; left: 12px; bottom: 12px; max-width: 46ch;
+    color: #f6efe4; background: rgba(28,22,18,.88); font: 13px/1.45 ui-monospace, monospace; padding: 10px 12px; }
+  body.debug #panel { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<p class="credit">genart skill 0.3.0 · <a href="https://github.com/camilleroux/genart-skill">Camille Roux</a> · MIT。这页窗格素描是新写的，不是 Impossible Machine。同一浏览器里同一 hash 稳定，不保证换设备后像素相同。按 G 看特征。</p>
+<pre id="panel"></pre>
+<script>
+/* 鼓浪屿窗格. Self-hosted contract: ?hash ?width ?height, window.render, window.rendered, window.$features.
+   PRNG is sfc32 over all 32 hash bytes, named sub-streams, from genart references/determinism.md.
+   Geometry is rules taken from the island (dome, colonnade, tile courses, shore), not a photograph. */
+const q = new URLSearchParams(location.search);
+let hash = q.get("hash");
+if (!hash) {
+  hash = "0x" + (crypto.randomUUID() + crypto.randomUUID()).replace(/-/g, "").slice(0, 64);
+  q.set("hash", hash);
+  history.replaceState(null, "", "?" + q.toString());
+}
+const canvas = document.getElementById("c");
+canvas.width = +(q.get("width") ?? 1000);
+canvas.height = +(q.get("height") ?? 1000);
+
+function seedFromHash(h) {
+  const hex = String(h).replace(/^0x/i, "").padStart(64, "0").slice(-64);
+  const s = new Uint32Array(4);
+  for (let i = 0; i < 8; i++) {
+    const w = parseInt(hex.slice(i * 8, i * 8 + 8), 16) >>> 0;
+    s[i % 4] = (Math.imul(s[i % 4] ^ w, 0x9e3779b1) + i) >>> 0;
+  }
+  if (!(s[0] | s[1] | s[2] | s[3])) s[3] = 1;
+  return s;
+}
+function sfc32(state) {
+  let a = state[0] | 0, b = state[1] | 0, c = state[2] | 0, d = state[3] | 0;
+  return function () {
+    const t = (((a + b) | 0) + d) | 0;
+    d = (d + 1) | 0;
+    a = b ^ (b >>> 9);
+    b = (c + (c << 3)) | 0;
+    c = (c << 21) | (c >>> 11);
+    c = (c + t) | 0;
+    return (t >>> 0) / 4294967296;
+  };
+}
+function fnv1a(str) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return h >>> 0;
+}
+function stream(h, label) {
+  const s = seedFromHash(h);
+  const k = fnv1a(label);
+  const mixed = [0, 1, 2, 3].map((i) => (s[i] ^ Math.imul(k + i, 0x9e3779b1)) >>> 0);
+  if (!(mixed[0] | mixed[1] | mixed[2] | mixed[3])) mixed[3] = 1;
+  const r = sfc32(mixed);
+  for (let i = 0; i < 12; i++) r();
+  return r;
+}
+function weighted(r, entries) {
+  let total = 0;
+  for (const e of entries) total += e[1];
+  let x = r() * total;
+  for (const [v, w] of entries) { x -= w; if (x < 0) return v; }
+  return entries[entries.length - 1][0];
+}
+const int = (r, a, b) => a + Math.floor(r() * (b - a + 1));
+
+const INKS = {
+  tile:  { dome: "#b84334", deep: "#7c2c24", stone: "#f4ecdf", column: "#f7f3ea", sea: "#7f9c99", lawn: "#c5d2a4", ink: "#3a2a22" },
+  indigo:{ dome: "#2c4a62", deep: "#1a3044", stone: "#f3eee6", column: "#f7f4ee", sea: "#6e8e96", lawn: "#d5d8c4", ink: "#1c2830" },
+  soot:  { dome: "#6a4638", deep: "#3a2a22", stone: "#f6f1e6", column: "#f8f4ec", sea: "#8aa09a", lawn: "#d7d0b4", ink: "#2a221c" },
+};
+
+function featuresFrom(h) {
+  const r = stream(h, "features");
+  const opening = weighted(r, [["dome", 28], ["colonnade", 27], ["casement", 25], ["shore", 20]]);
+  const ink = weighted(r, [["tile", 40], ["indigo", 30], ["soot", 30]]);
+  const density = weighted(r, [["open", 40], ["packed", 60]]);
+  const crown = weighted(r, [["lantern", 55], ["plain", 45]]);
+  let bays = density === "packed" ? int(r, 5, 7) : int(r, 3, 5);
+  if (bays % 2 === 0) bays += 1;
+  return { opening, ink, density, crown, bays };
+}
+
+function tiles(ctx, pal, x, y, w, rows) {
+  const n = Math.max(8, Math.round(w / 0.034));
+  const tw = w / n, rh = 0.028;
+  for (let k = 0; k < rows; k++) {
+    const yy = y + k * rh * 0.72;
+    const off = (k % 2) * tw * 0.5;
+    for (let i = -1; i <= n; i++) {
+      ctx.fillStyle = (i + k) % 3 === 0 ? pal.deep : pal.dome;
+      const xx = x + i * tw + off;
+      ctx.beginPath();
+      ctx.arc(xx + tw * 0.5, yy, tw * 0.52, Math.PI, 0, false);
+      ctx.lineTo(xx + tw, yy + rh);
+      ctx.lineTo(xx, yy + rh);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+}
+function arch(ctx, x, y, w, h) {
+  const r = w / 2;
+  ctx.beginPath();
+  ctx.moveTo(x, y + h);
+  ctx.lineTo(x, y + h - r);
+  ctx.arc(x + r, y + h - r, r, Math.PI, 0, false);
+  ctx.lineTo(x + w, y + h);
+  ctx.closePath();
+}
+
+function drawDome(ctx, pal, f, rnd, jitter) {
+  const cx = 0.5 + (rnd() - 0.5) * 0.06 + jitter;
+  const base = 0.74, R = f.density === "packed" ? 0.30 : 0.24;
+  ctx.fillStyle = pal.stone;
+  ctx.fillRect(0.06, 0.08, 0.88, 0.84);
+  tiles(ctx, pal, 0.1, 0.12, 0.8, 2);
+  ctx.fillStyle = "#efe4d2";
+  ctx.fillRect(cx - R - 0.04, base - 0.16, (R + 0.04) * 2, 0.2);
+  const n = f.bays;
+  const span = R * 1.7, x0 = cx - span / 2;
+  for (let i = 0; i < n; i++) {
+    const x = x0 + (span * (i + 0.5)) / n;
+    ctx.fillStyle = pal.column;
+    ctx.fillRect(x - 0.012, base - 0.28, 0.024, 0.28);
+    ctx.fillStyle = pal.ink;
+    ctx.fillRect(x - 0.02, base - 0.03, 0.04, 0.03);
+  }
+  ctx.fillStyle = pal.dome;
+  ctx.beginPath();
+  ctx.arc(cx, base - 0.26, R, Math.PI, 0, false);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = pal.deep;
+  ctx.beginPath();
+  ctx.arc(cx, base - 0.26, R * 0.62, Math.PI, 0, false);
+  ctx.closePath();
+  ctx.fill();
+  if (f.crown === "lantern") {
+    ctx.fillStyle = pal.column;
+    ctx.fillRect(cx - 0.02, base - 0.26 - R - 0.06, 0.04, 0.07);
+    ctx.fillStyle = pal.dome;
+    ctx.beginPath();
+    ctx.moveTo(cx - 0.045, base - 0.26 - R - 0.04);
+    ctx.lineTo(cx, base - 0.26 - R - 0.1);
+    ctx.lineTo(cx + 0.045, base - 0.26 - R - 0.04);
+    ctx.fill();
+  }
+}
+
+function drawColonnade(ctx, pal, f, rnd, jitter) {
+  const n = f.bays;
+  const x0 = 0.12, x1 = 0.88, yb = 0.78, yc = 0.42 + (rnd() - 0.5) * 0.04;
+  const gap = (x1 - x0) / n;
+  ctx.fillStyle = pal.stone;
+  ctx.fillRect(0.06, 0.08, 0.88, 0.84);
+  tiles(ctx, pal, 0.08, 0.1, 0.84, f.density === "packed" ? 4 : 3);
+  ctx.fillStyle = pal.ink;
+  ctx.fillRect(0.1, yc - 0.028, 0.8, 0.022);
+  for (let i = 0; i <= n; i++) {
+    const x = x0 + i * gap + jitter;
+    ctx.fillStyle = pal.column;
+    ctx.fillRect(x - 0.016, yc, 0.032, yb - yc);
+    ctx.fillStyle = pal.ink;
+    ctx.fillRect(x - 0.024, yb - 0.02, 0.048, 0.02);
+    ctx.fillRect(x - 0.022, yc - 0.012, 0.044, 0.014);
+  }
+  ctx.fillStyle = pal.stone;
+  for (let i = 0; i < n; i++) {
+    const x = x0 + i * gap + 0.03;
+    const w = gap - 0.06;
+    arch(ctx, x, yc + 0.02, w, (yb - yc) * 0.86);
+    ctx.fill();
+  }
+  if (f.crown === "lantern") {
+    ctx.strokeStyle = pal.ink; ctx.lineWidth = 0.006;
+    const cx = 0.5, cy = 0.3, rad = 0.08;
+    ctx.beginPath(); ctx.arc(cx, cy, rad, Math.PI, 0); ctx.stroke();
+    for (let i = 0; i <= 6; i++) {
+      const a = Math.PI + Math.PI * i / 6;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad); ctx.stroke();
+    }
+  }
+}
+
+function drawCasement(ctx, pal, f, rnd, jitter) {
+  const x = 0.22 + (rnd() - 0.5) * 0.04 + jitter, y = 0.16, w = 0.5, h = 0.66;
+  ctx.fillStyle = pal.stone;
+  ctx.fillRect(0.08, 0.08, 0.84, 0.84);
+  tiles(ctx, pal, x - 0.06, y - 0.06, w + 0.12, 3);
+  ctx.fillStyle = "#f7f1e6";
+  arch(ctx, x, y + 0.06, w, h);
+  ctx.fill();
+  ctx.strokeStyle = pal.ink; ctx.lineWidth = 0.016;
+  ctx.beginPath(); ctx.arc(x + w / 2, y + 0.06 + w / 2, w / 2, Math.PI, 0); ctx.stroke();
+  ctx.fillStyle = pal.ink;
+  ctx.fillRect(x, y + 0.06, 0.016, h);
+  ctx.fillRect(x + w - 0.016, y + 0.06, 0.016, h);
+  const mull = f.density === "packed" ? 3 : 2;
+  for (let i = 1; i < mull; i++) ctx.fillRect(x + w * i / mull - 0.006, y + w / 2, 0.012, h - w / 2 + 0.04);
+  if (f.crown === "lantern") {
+    ctx.lineWidth = 0.007;
+    const cx = x + w / 2, cy = y + 0.06 + w / 2, rad = w / 2 - 0.03, rays = f.density === "packed" ? 9 : 6;
+    for (let i = 0; i <= rays; i++) {
+      const a = Math.PI + Math.PI * i / rays;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad); ctx.stroke();
+    }
+  }
+  for (const side of [-1, 1]) {
+    const sx = side < 0 ? x - 0.1 : x + w + 0.016;
+    ctx.fillStyle = pal.dome;
+    ctx.fillRect(sx, y + 0.22, 0.08, h - 0.18);
+    ctx.fillStyle = pal.deep;
+    const slats = f.density === "packed" ? 8 : 5;
+    for (let s = 0; s < slats; s++) ctx.fillRect(sx + 0.01, y + 0.26 + s * ((h - 0.28) / slats), 0.06, 0.008);
+  }
+}
+
+function drawShore(ctx, pal, f, rnd, jitter) {
+  ctx.fillStyle = "#d5e0ea";
+  ctx.fillRect(0, 0, 1, 1);
+  const shore = 0.46 + (rnd() - 0.5) * 0.06;
+  ctx.fillStyle = pal.sea;
+  ctx.fillRect(0, shore, 1, 1 - shore);
+  const bands = f.density === "packed" ? 6 : 4;
+  for (let i = 0; i < bands; i++) {
+    ctx.fillStyle = i % 2 ? "#9bb8b4" : pal.sea;
+    const y = shore + 0.03 + i * ((0.96 - shore) / bands);
+    ctx.fillRect(0, y, 1, 0.012);
+  }
+  ctx.fillStyle = pal.lawn;
+  ctx.beginPath();
+  ctx.moveTo(0, shore + 0.02);
+  ctx.quadraticCurveTo(0.45, shore - 0.04 + jitter, 1, shore + 0.05);
+  ctx.lineTo(1, 1); ctx.lineTo(0, 1); ctx.fill();
+  // small hexagonal pavilion, the seaside rule, not a traced photo
+  const px = 0.36 + (rnd() - 0.5) * 0.08, py = shore + 0.02;
+  ctx.fillStyle = "#d9cbb4";
+  ctx.fillRect(px - 0.07, py - 0.22, 0.14, 0.22);
+  ctx.fillStyle = pal.ink;
+  ctx.fillRect(px - 0.015, py - 0.2, 0.03, 0.16);
+  tiles(ctx, pal, px - 0.12, py - 0.28, 0.24, 2);
+  const palms = f.bays;
+  for (let i = 0; i < palms; i++) {
+    const x = 0.62 + i * 0.06;
+    ctx.fillStyle = "#f4efe6";
+    ctx.fillRect(x, shore - 0.22, 0.012, 0.2);
+    ctx.fillStyle = pal.lawn;
+    ctx.beginPath(); ctx.ellipse(x + 0.006, shore - 0.24, 0.03, 0.02, 0, 0, 7); ctx.fill();
+  }
+}
+
+function drawPiece(target, h) {
+  const ctx = target.getContext("2d", { willReadFrequently: true });
+  const S = Math.min(target.width, target.height);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = "#e7dccb";
+  ctx.fillRect(0, 0, target.width, target.height);
+  ctx.translate((target.width - S) / 2, (target.height - S) / 2);
+  ctx.scale(S, S);
+  const feat = featuresFrom(h);
+  const layout = stream(h, "layout");
+  const jitter = 0; // NEGATIVE_SWAP
+  if (feat.opening === "dome") drawDome(ctx, INKS[feat.ink], feat, layout, jitter);
+  else if (feat.opening === "colonnade") drawColonnade(ctx, INKS[feat.ink], feat, layout, jitter);
+  else if (feat.opening === "casement") drawCasement(ctx, INKS[feat.ink], feat, layout, jitter);
+  else drawShore(ctx, INKS[feat.ink], feat, layout, jitter);
+  return feat;
+}
+function paint(h) {
+  const feat = drawPiece(canvas, h);
+  window.$features = feat;
+  window.rendered = canvas;
+  const panel = document.getElementById("panel");
+  panel.textContent = h + "\n" + Object.entries(feat).map(([k, v]) => k + ": " + v).join("\n");
+  document.dispatchEvent(new CustomEvent("genart:done"));
+  return feat;
+}
+window.render = paint;
+if (q.get("debug") === "1") document.body.classList.add("debug");
+paint(hash);
+document.addEventListener("keydown", (e) => {
+  if (e.target && e.target.matches && e.target.matches("input, textarea")) return;
+  if (e.key === "g" || e.key === "G") document.body.classList.toggle("debug");
+});
+</script>
+</body>
+</html>
