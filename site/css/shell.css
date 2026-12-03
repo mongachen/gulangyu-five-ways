@@ -168,6 +168,29 @@ a { color: inherit; }
   border: 0;
   background: var(--shell-paper);
 }
+.lattice-hint { display: none; margin: 0; }
+html[data-way="lattice"] .stage {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+html[data-way="lattice"] .stage iframe {
+  position: relative;
+  inset: auto;
+  grid-row: 1;
+  min-height: 0;
+}
+html[data-way="lattice"] .lattice-hint {
+  display: block;
+  grid-row: 2;
+  padding: 8px 16px 10px;
+  background: #221c18;
+  color: #c7b8a4;
+  font-size: 12px;
+  line-height: 1.45;
+}
+@media (max-width: 1023px) {
+  html[data-way="lattice"] .lattice-hint { padding-bottom: 64px; }
+}
 
 .rail {
   z-index: 5;
