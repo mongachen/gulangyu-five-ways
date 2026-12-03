@@ -25,10 +25,11 @@
     <div class="stage-tools" aria-label="窗格">
       <code id="hash-readout" class="hash"></code>
       <button type="button" id="next-piece">下一格</button>
-      <button type="button" id="open-stills">留下的几格</button>
+      <button type="button" id="open-stills">这次的样张</button>
     </div>
     <div id="stage-status" class="stage-status" hidden></div>
     <div id="curtain" class="curtain" hidden aria-hidden="true"><div class="veil"></div></div>
+    <p class="lattice-hint">每一格都是一扇一次画完的窗。点「下一格」换一扇新的，没有画完为止。点「这次的样张」看的是这次留好的几张，不会把你点过的格收进去。</p>
   </main>
   <aside class="rail">
     <div class="brand">
@@ -84,7 +85,7 @@
 
 <dialog id="stills" aria-labelledby="stills-title">
   <div class="stills-head">
-    <h2 id="stills-title">这一次留下的几格</h2>
+    <h2 id="stills-title">这次的样张</h2>
     <button type="button" id="close-stills">关闭</button>
   </div>
   <div class="stills-grid">
@@ -105,7 +106,7 @@
       <figcaption>一整扇钱纹花格</figcaption>
     </figure>
   </div>
-  <p class="stills-note">这些是同一次本地检查留下的静图，和舞台里当场画的那一格并列。不是作品市场，也没有上链。换设备不保证像素相同。</p>
+  <p class="stills-note">这几张是这次做好时留下的静图，不是你点「下一格」攒下来的。点多少次都不会加进来。不是作品市场，也没有上链。换设备不保证像素相同。</p>
 </dialog>
 
 <noscript>
