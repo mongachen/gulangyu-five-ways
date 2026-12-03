@@ -11,4 +11,4 @@
 - 展示图：`site/effects/asciianything/display/`（对照图已压到最长边 2000 像素的 WebP）
 - 下载：`site/downloads/ascii/`（对照 PNG 与 1:1 细节 PNG）
 
-两张 4096×3072 的全幅字符画 PNG 没有放进这个仓库。
+全幅字符画在 `site/downloads/ascii/03-sunlight-rock-ascii.png` 与 `site/downloads/ascii/08-seaside-ascii.png`（4096×3072）。页上展示图仍是压缩 WebP。
